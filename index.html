@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Simulator Warna Interaktif | IMK - Interaksi Manusia & Komputer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: rgba(255,255,255,0.9);
+            font-size: 1rem;
+        }
+
+        /* Main Layout */
+        .simulation-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .simulation-grid {
+                grid-template-columns: 1fr;
+            }
+            body {
+                padding: 1rem;
+            }
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: white;
+            border-radius: 28px;
+            padding: 1.8rem;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            height: fit-content;
+        }
+
+        .control-panel h2 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: #2d3748;
+            border-left: 4px solid #667eea;
+            padding-left: 1rem;
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #4a5568;
+        }
+
+        .color-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        input[type="color"] {
+            width: 60px;
+            height: 50px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            background: white;
+        }
+
+        .color-value {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            color: #2d3748;
+        }
+
+        select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 1rem;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        /* Thickness slider */
+        .thickness-slider {
+            width: 100%;
+            padding: 0.5rem 0;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 5px;
+            background: #e2e8f0;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #667eea;
+            cursor: pointer;
+            border: none;
+        }
+
+        .thickness-value {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #718096;
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            position: sticky;
+            top: 1rem;
+        }
+
+        .preview-header {
+            background: #f7fafc;
+            padding: 1.2rem 1.8rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .preview-header h2 {
+            font-size: 1.3rem;
+            color: #2d3748;
+        }
+
+        .preview-area {
+            padding: 2rem;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+
+        .sample-text {
+            text-align: center;
+            margin: 1rem 0;
+        }
+
+        .sample-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .sample-body {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            max-width: 400px;
+        }
+
+        .sample-small {
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            opacity: 0.9;
+        }
+
+        /* Contrast Score */
+        .contrast-card {
+            background: #f7fafc;
+            margin: 1.5rem 1.8rem 1.8rem 1.8rem;
+            padding: 1.2rem;
+            border-radius: 20px;
+        }
+
+        .contrast-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: monospace;
+        }
+
+        .status-badge {
+            padding: 0.3rem 0.8rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+
+        .status-good {
+            background: #48bb78;
+            color: white;
+        }
+
+        .status-warning {
+            background: #ed8936;
+            color: white;
+        }
+
+        .status-bad {
+            background: #f56565;
+            color: white;
+        }
+
+        .recommendation-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 16px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendation-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #2d3748;
+        }
+
+        .rec-colors {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .rec-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.4rem 0.8rem;
+            background: #edf2f7;
+            border-radius: 40px;
+            transition: all 0.2s;
+        }
+
+        .rec-item:hover {
+            transform: scale(1.02);
+            background: #e2e8f0;
+        }
+
+        .rec-color-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .info-note {
+            font-size: 0.75rem;
+            color: #718096;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            background: #5a67d8;
+            transform: translateY(-1px);
+        }
+
+        hr {
+            margin: 1rem 0;
+            border: none;
+            border-top: 1px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🎨 Simulator Warna Interaktif</h1>
+        <div class="sub">Interaksi Manusia & Komputer — Pilih sendiri warna & ketebalan teks, dapatkan rekomendasi terbaik!</div>
+    </div>
+
+    <div class="simulation-grid">
+        <!-- Panel Kontrol -->
+        <div class="control-panel">
+            <h2>🎮 Kontrol Simulasi</h2>
+            
+            <div class="control-group">
+                <label>🖼️ Warna Latar Belakang (Background)</label>
+                <div class="color-input-wrapper">
+                    <input type="color" id="bgColorPicker" value="#1a202c">
+                    <span class="color-value" id="bgColorValue">#1a202c</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>✏️ Warna Teks (Foreground)</label>
+                <div class="color-input-wrapper">
+                    <input type="color" id="textColorPicker" value="#ffffff">
+                    <span class="color-value" id="textColorValue">#ffffff</span>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label>📏 Ketebalan Teks (Font Weight)</label>
+                <select id="fontWeightSelect">
+                    <option value="400">Normal (400)</option>
+                    <option value="500">Medium (500)</option>
+                    <option value="600">Semi-bold (600)</option>
+                    <option value="700" selected>Bold (700)</option>
+                    <option value="800">Extra Bold (800)</option>
+                    <option value="900">Black (900)</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label>📐 Ketebalan Garis (Text Stroke / Shadow)</label>
+                <select id="strokeStyleSelect">
+                    <option value="none">Tanpa efek garis</option>
+                    <option value="thin">Garis tipis (presisi)</option>
+                    <option value="thick" selected>Garis tebal (bold outline)</option>
+                    <option value="shadow">Bayangan teks</option>
+                </select>
+            </div>
+
+            <hr>
+
+            <div class="control-group">
+                <label>🎯 Rekomendasi Cepat (Klik untuk terapkan)</label>
+                <div class="rec-colors" id="quickRecommendations">
+                    <!-- akan diisi JS -->
+                </div>
+            </div>
+
+            <div class="info-note">
+                💡 Rekomendasi berdasarkan rasio kontras WCAG (minimal 4.5:1 untuk teks normal)
+            </div>
+        </div>
+
+        <!-- Panel Preview -->
+        <div class="preview-panel">
+            <div class="preview-header">
+                <h2>👁️ Preview Hasil Simulasi</h2>
+            </div>
+            <div class="preview-area" id="previewArea">
+                <div class="sample-text" id="sampleTextContainer">
+                    <div class="sample-title" id="sampleTitle">Teks Contoh</div>
+                    <div class="sample-body" id="sampleBody">
+                        Interaksi Manusia dan Komputer<br>
+                        Warna & Kontras sangat penting untuk keterbacaan.
+                    </div>
+                    <div class="sample-small" id="sampleSmall">Teks kecil (untuk uji keterbacaan)</div>
+                </div>
+            </div>
+            
+            <div class="contrast-card">
+                <div class="contrast-score">
+                    <span>🎨 Rasio Kontras:</span>
+                    <span class="score-value" id="contrastRatio">-</span>
+                    <span id="statusBadge" class="status-badge">-</span>
+                </div>
+                <div id="recommendationText" class="recommendation-box">
+                    <div class="recommendation-title">💡 Rekomendasi</div>
+                    <div>Pilih kombinasi warna dengan kontras tinggi untuk keterbacaan optimal.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // DOM Elements
+    const bgPicker = document.getElementById('bgColorPicker');
+    const textPicker = document.getElementById('textColorPicker');
+    const bgValue = document.getElementById('bgColorValue');
+    const textValue = document.getElementById('textColorValue');
+    const fontWeightSelect = document.getElementById('fontWeightSelect');
+    const strokeStyleSelect = document.getElementById('strokeStyleSelect');
+    const previewArea = document.getElementById('previewArea');
+    const sampleTitle = document.getElementById('sampleTitle');
+    const sampleBody = document.getElementById('sampleBody');
+    const sampleSmall = document.getElementById('sampleSmall');
+    const contrastRatioSpan = document.getElementById('contrastRatio');
+    const statusBadge = document.getElementById('statusBadge');
+    const recommendationBox = document.getElementById('recommendationText');
+    const quickRecDiv = document.getElementById('quickRecommendations');
+
+    // Fungsi konversi hex ke RGB
+    function hexToRgb(hex) {
+        let h = hex.replace('#', '');
+        if (h.length === 3) {
+            h = h.split('').map(c => c + c).join('');
+        }
+        const r = parseInt(h.substring(0, 2), 16);
+        const g = parseInt(h.substring(2, 4), 16);
+        const b = parseInt(h.substring(4, 6), 16);
+        return { r, g, b };
+    }
+
+    // Hitung luminance (rumus WCAG)
+    function getLuminance(r, g, b) {
+        const rsrgb = r / 255;
+        const gsrgb = g / 255;
+        const bsrgb = b / 255;
+        
+        const rLin = rsrgb <= 0.03928 ? rsrgb / 12.92 : Math.pow((rsrgb + 0.055) / 1.055, 2.4);
+        const gLin = gsrgb <= 0.03928 ? gsrgb / 12.92 : Math.pow((gsrgb + 0.055) / 1.055, 2.4);
+        const bLin = bsrgb <= 0.03928 ? bsrgb / 12.92 : Math.pow((bsrgb + 0.055) / 1.055, 2.4);
+        
+        return 0.2126 * rLin + 0.7152 * gLin + 0.0722 * bLin;
+    }
+
+    // Hitung rasio kontras
+    function getContrastRatio(hex1, hex2) {
+        const rgb1 = hexToRgb(hex1);
+        const rgb2 = hexToRgb(hex2);
+        const lum1 = getLuminance(rgb1.r, rgb1.g, rgb1.b);
+        const lum2 = getLuminance(rgb2.r, rgb2.g, rgb2.b);
+        const lighter = Math.max(lum1, lum2);
+        const darker = Math.min(lum1, lum2);
+        const ratio = (lighter + 0.05) / (darker + 0.05);
+        return ratio;
+    }
+
+    // Dapatkan status dan rekomendasi
+    function getStatusAndRecommendation(ratio, bgHex, textHex) {
+        if (ratio >= 7) {
+            return { status: 'SANGAT BAIK', class: 'status-good', message: '✅ Kontras sangat baik! Sangat direkomendasikan untuk semua ukuran teks.' };
+        } else if (ratio >= 4.5) {
+            return { status: 'BAIK', class: 'status-good', message: '✔️ Kontras memenuhi standar WCAG AA. Layak untuk teks normal.' };
+        } else if (ratio >= 3) {
+            return { status: 'CUKUP', class: 'status-warning', message: '⚠️ Kontras minimal untuk teks besar saja. Perbaiki untuk teks kecil.' };
+        } else {
+            return { status: 'KURANG', class: 'status-bad', message: '❌ Kontras terlalu rendah! Sulit dibaca. Gunakan rekomendasi di bawah.' };
+        }
+    }
+
+    // Rekomendasi warna terbaik untuk background tertentu
+    function getBestTextColorForBg(bgHex) {
+        const candidates = [
+            { name: 'Putih', hex: '#FFFFFF' },
+            { name: 'Hitam', hex: '#000000' },
+            { name: 'Kuning Terang', hex: '#FFD700' },
+            { name: 'Putih Kebiruan', hex: '#F0F8FF' },
+            { name: 'Abu-abu Terang', hex: '#D3D3D3' }
+        ];
+        
+        let best = candidates[0];
+        let bestRatio = getContrastRatio(bgHex, best.hex);
+        
+        for (let i = 1; i < candidates.length; i++) {
+            const ratio = getContrastRatio(bgHex, candidates[i].hex);
+            if (ratio > bestRatio) {
+                bestRatio = ratio;
+                best = candidates[i];
+            }
+        }
+        return best;
+    }
+
+    function getBestBgColorForText(textHex) {
+        const candidates = [
+            { name: 'Putih', hex: '#FFFFFF' },
+            { name: 'Hitam', hex: '#000000' },
+            { name: 'Biru Gelap', hex: '#1a202c' },
+            { name: 'Abu-abu Gelap', hex: '#2d3748' },
+            { name: 'Krem', hex: '#F5F5DC' }
+        ];
+        
+        let best = candidates[0];
+        let bestRatio = getContrastRatio(best.hex, textHex);
+        
+        for (let i = 1; i < candidates.length; i++) {
+            const ratio = getContrastRatio(candidates[i].hex, textHex);
+            if (ratio > bestRatio) {
+                bestRatio = ratio;
+                best = candidates[i];
+            }
+        }
+        return best;
+    }
+
+    // Terapkan style teks (font weight & stroke)
+    function applyTextStyles() {
+        const fontWeight = fontWeightSelect.value;
+        const strokeStyle = strokeStyleSelect.value;
+        
+        sampleTitle.style.fontWeight = fontWeight;
+        sampleBody.style.fontWeight = fontWeight === '400' ? '400' : parseInt(fontWeight) - 100;
+        sampleSmall.style.fontWeight = 'normal';
+        
+        // Reset text shadow & stroke
+        sampleTitle.style.textShadow = 'none';
+        sampleBody.style.textShadow = 'none';
+        sampleSmall.style.textShadow = 'none';
+        
+        const textColor = textPicker.value;
+        
+        if (strokeStyle === 'thin') {
+            const shadow = `0 0 0.5px ${textColor}, 0 0 0.5px ${textColor}`;
+            sampleTitle.style.textShadow = shadow;
+            sampleBody.style.textShadow = shadow;
+            sampleSmall.style.textShadow = shadow;
+        } else if (strokeStyle === 'thick') {
+            const shadow = `-1px -1px 0 ${textColor}, 1px -1px 0 ${textColor}, -1px 1px 0 ${textColor}, 1px 1px 0 ${textColor}`;
+            sampleTitle.style.textShadow = shadow;
+            sampleBody.style.textShadow = shadow;
+            sampleSmall.style.textShadow = shadow;
+        } else if (strokeStyle === 'shadow') {
+            const shadow = `2px 2px 4px rgba(0,0,0,0.3)`;
+            sampleTitle.style.textShadow = shadow;
+            sampleBody.style.textShadow = shadow;
+            sampleSmall.style.textShadow = shadow;
+        }
+    }
+
+    // Update seluruh tampilan
+    function updateSimulation() {
+        const bgColor = bgPicker.value;
+        const textColor = textPicker.value;
+        
+        // Update display nilai
+        bgValue.textContent = bgColor;
+        textValue.textContent = textColor;
+        
+        // Apply background & text color
+        previewArea.style.backgroundColor = bgColor;
+        sampleTitle.style.color = textColor;
+        sampleBody.style.color = textColor;
+        sampleSmall.style.color = textColor;
+        
+        // Apply text styles
+        applyTextStyles();
+        
+        // Hitung kontras
+        const ratio = getContrastRatio(bgColor, textColor);
+        contrastRatioSpan.textContent = ratio.toFixed(2) + ':1';
+        
+        const { status, class: statusClass, message } = getStatusAndRecommendation(ratio, bgColor, textColor);
+        statusBadge.textContent = status;
+        statusBadge.className = `status-badge ${statusClass}`;
+        
+        // Rekomendasi personal
+        let recHtml = `<div class="recommendation-title">💡 Rekomendasi Personal</div>`;
+        if (ratio < 4.5) {
+            const bestText = getBestTextColorForBg(bgColor);
+            const bestBg = getBestBgColorForText(textColor);
+            recHtml += `<div>⚠️ Kontras rendah. Coba:</div>`;
+            recHtml += `<div class="rec-colors" style="margin-top: 8px;">`;
+            recHtml += `<div class="rec-item" onclick="applyTextColor('${bestText.hex}')" style="cursor:pointer;">
+                            <div class="rec-color-dot" style="background: ${bestText.hex};"></div>
+                            <span>Ubah teks jadi ${bestText.name}</span>
+                        </div>`;
+            recHtml += `<div class="rec-item" onclick="applyBgColor('${bestBg.hex}')" style="cursor:pointer;">
+                            <div class="rec-color-dot" style="background: ${bestBg.hex};"></div>
+                            <span>Ubah latar jadi ${bestBg.name}</span>
+                        </div>`;
+            recHtml += `</div>`;
+        } else {
+            recHtml += `<div>${message}</div>`;
+            recHtml += `<div style="margin-top: 8px; font-size:0.8rem;">✨ Kombinasi ini sudah cukup baik untuk keterbacaan.</div>`;
+        }
+        recommendationBox.innerHTML = recHtml;
+    }
+    
+    // Fungsi global untuk rekomendasi klik
+    window.applyTextColor = function(hex) {
+        textPicker.value = hex;
+        updateSimulation();
+    };
+    
+    window.applyBgColor = function(hex) {
+        bgPicker.value = hex;
+        updateSimulation();
+    };
+    
+    // Buat rekomendasi cepat (5 kombinasi terbaik klasik)
+    function buildQuickRecommendations() {
+        const recommendations = [
+            { bg: '#1a202c', text: '#FFFFFF', name: 'Dark Mode (Klasik)' },
+            { bg: '#FFFFFF', text: '#000000', name: 'Light Mode (Klasik)' },
+            { bg: '#2B6CB0', text: '#FFFFFF', name: 'Biru + Putih' },
+            { bg: '#F6E05E', text: '#1A202C', name: 'Kuning + Hitam' },
+            { bg: '#38A169', text: '#FFFFFF', name: 'Hijau + Putih' },
+            { bg: '#9F7AEA', text: '#FFFFFF', name: 'Ungu + Putih' }
+        ];
+        
+        quickRecDiv.innerHTML = '';
+        recommendations.forEach(rec => {
+            const item = document.createElement('div');
+            item.className = 'rec-item';
+            item.style.cursor = 'pointer';
+            item.onclick = () => {
+                bgPicker.value = rec.bg;
+                textPicker.value = rec.text;
+                updateSimulation();
+            };
+            item.innerHTML = `
+                <div class="rec-color-dot" style="background: ${rec.bg};"></div>
+                <div class="rec-color-dot" style="background: ${rec.text};"></div>
+                <span style="font-size:0.8rem;">${rec.name}</span>
+            `;
+            quickRecDiv.appendChild(item);
+        });
+    }
+    
+    // Event listeners
+    bgPicker.addEventListener('input', updateSimulation);
+    textPicker.addEventListener('input', updateSimulation);
+    fontWeightSelect.addEventListener('change', updateSimulation);
+    strokeStyleSelect.addEventListener('change', updateSimulation);
+    
+    // Inisialisasi
+    buildQuickRecommendations();
+    updateSimulation();
+</script>
+</body>
+</html>
